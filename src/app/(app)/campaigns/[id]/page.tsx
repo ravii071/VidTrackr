@@ -1,17 +1,26 @@
 'use client';
 
 import { useAppState } from '@/lib/store';
-import { notFound } from 'next/navigation';
+import { notFound, useParams } from 'next/navigation';
 import { InfluencerTable } from '@/components/influencer-table';
 import { format } from 'date-fns';
 import { Calendar } from 'lucide-react';
+import { useMemo } from 'react';
 
-export default function CampaignDetailPage({ params }: { params: { id: string } }) {
+export default function CampaignDetailPage() {
   const { campaigns } = useAppState();
-  const campaign = campaigns.find((c) => c.id === params.id);
+  const params = useParams();
+  const campaignId = params.id as string;
+
+  const campaign = useMemo(() => {
+    return campaigns.find((c) => c.id === campaignId)
+  }, [campaigns, campaignId]);
+
 
   if (!campaign) {
-    notFound();
+    // This can briefly happen on the client while state is loading.
+    // A better implementation would be a loading skeleton.
+    return null;
   }
 
   return (
