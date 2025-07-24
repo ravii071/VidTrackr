@@ -37,18 +37,29 @@ export const AuthProvider = ({ children }: { children: ReactNode }) => {
 
     const isProtectedRoute = protectedRoutes.some(route => pathname.startsWith(route));
     const isPublicRoute = publicRoutes.includes(pathname);
-
-    if (!user && isProtectedRoute) {
-      router.push('/login');
-    } else if (user && isPublicRoute) {
-      router.push('/dashboard');
+    
+    if (user) {
+      // If user is logged in
+      if (isPublicRoute) {
+        // and on a public route (login/signup), redirect to dashboard
+        router.push('/dashboard');
+      }
+      // otherwise, they are on a protected route, so stay there.
+    } else {
+      // If user is not logged in
+      if (isProtectedRoute) {
+        // and on a protected route, redirect to login
+        router.push('/login');
+      }
+      // otherwise, they are on a public route (or '/'), so stay there.
     }
+
   }, [user, loading, pathname, router]);
 
 
   const logout = async () => {
     await auth.signOut();
-    router.push('/login');
+    // Don't force push here, let the useEffect handle it
   };
 
   const value = {
@@ -57,6 +68,8 @@ export const AuthProvider = ({ children }: { children: ReactNode }) => {
     logout,
   };
 
+  // While loading, if we are on a protected route, show a spinner.
+  // Otherwise, render the children (e.g., login page) to prevent flashing.
   if (loading && protectedRoutes.some(route => pathname.startsWith(route))) {
      return (
         <div className="flex h-screen items-center justify-center">
