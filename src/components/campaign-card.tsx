@@ -20,7 +20,7 @@ export function CampaignCard({ campaign }: CampaignCardProps) {
   };
 
   return (
-    <Card className="flex flex-col">
+    <Card className="flex flex-col transition-all duration-200 hover:shadow-lg hover:-translate-y-1">
       <CardHeader>
         <CardTitle className="font-headline text-xl">{campaign.name}</CardTitle>
         <CardDescription className="flex items-center gap-2 pt-1">
