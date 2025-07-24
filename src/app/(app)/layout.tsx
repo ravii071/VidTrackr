@@ -17,13 +17,15 @@ import { Button } from '@/components/ui/button';
 import { Sheet, SheetContent, SheetHeader, SheetTrigger } from '@/components/ui/sheet';
 import Link from 'next/link';
 import { usePathname } from 'next/navigation';
-import { LayoutDashboard, Menu, Send, LogOut } from 'lucide-react';
+import { LayoutDashboard, Menu, Send, LogOut, User as UserIcon } from 'lucide-react';
 import { Logo } from '@/components/logo';
 import { Avatar, AvatarFallback, AvatarImage } from '@/components/ui/avatar';
 import { DropdownMenu, DropdownMenuContent, DropdownMenuItem, DropdownMenuLabel, DropdownMenuSeparator, DropdownMenuTrigger } from '@/components/ui/dropdown-menu';
+import { useRouter } from 'next/navigation';
 
 function MainAppLayout({ children }: { children: React.ReactNode }) {
   const pathname = usePathname();
+  const router = useRouter();
   const { user, logout } = useAuth();
 
   const isActive = (path: string) => pathname === path;
@@ -69,6 +71,18 @@ function MainAppLayout({ children }: { children: React.ReactNode }) {
                   </Link>
                 </SidebarMenuButton>
               </SidebarMenuItem>
+               <SidebarMenuItem>
+                <SidebarMenuButton
+                  asChild
+                  isActive={isActive('/account')}
+                  tooltip={{ children: 'Account' }}
+                >
+                  <Link href="/account">
+                    <UserIcon />
+                    <span>Account</span>
+                  </Link>
+                </SidebarMenuButton>
+              </SidebarMenuItem>
             </SidebarMenu>
           </SidebarContent>
         </Sidebar>
@@ -96,6 +110,10 @@ function MainAppLayout({ children }: { children: React.ReactNode }) {
                         <Send className="h-4 w-4" />
                         Campaigns
                       </Link>
+                      <Link href="/account" className={`flex items-center gap-3 rounded-lg px-3 py-2 transition-all ${isActive('/account') ? 'bg-sidebar-accent text-sidebar-accent-foreground' : 'hover:bg-sidebar-accent'}`}>
+                        <UserIcon className="h-4 w-4" />
+                        Account
+                      </Link>
                     </nav>
                 </SheetContent>
               </Sheet>
@@ -120,6 +138,11 @@ function MainAppLayout({ children }: { children: React.ReactNode }) {
                       </p>
                     </div>
                   </DropdownMenuLabel>
+                  <DropdownMenuSeparator />
+                   <DropdownMenuItem onClick={() => router.push('/account')}>
+                    <UserIcon className="mr-2 h-4 w-4" />
+                    <span>Account Settings</span>
+                  </DropdownMenuItem>
                   <DropdownMenuSeparator />
                   <DropdownMenuItem onClick={logout}>
                     <LogOut className="mr-2 h-4 w-4" />

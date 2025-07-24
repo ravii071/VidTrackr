@@ -1,9 +1,11 @@
 'use client';
 
 import { useAppState } from '@/lib/store';
-import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
+import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card';
 import { Users, Send, Eye, Heart, MessageCircle } from 'lucide-react';
 import { useMemo } from 'react';
+import { ChartContainer, ChartTooltip, ChartTooltipContent, ChartConfig } from '@/components/ui/chart';
+import { BarChart, Bar, XAxis, YAxis, CartesianGrid } from 'recharts';
 
 export default function DashboardPage() {
   const { campaigns } = useAppState();
@@ -21,7 +23,22 @@ export default function DashboardPage() {
       totalComments,
     };
   }, [campaigns]);
-  
+
+  const chartData = useMemo(() => {
+    return campaigns.map(c => ({
+        name: c.name.length > 15 ? `${c.name.substring(0, 15)}...` : c.name,
+        views: c.influencers.reduce((acc, i) => acc + i.views, 0),
+        likes: c.influencers.reduce((acc, i) => acc + i.likes, 0),
+        comments: c.influencers.reduce((acc, i) => acc + i.comments, 0),
+    })).slice(0, 5); // Show top 5 campaigns
+  }, [campaigns]);
+
+  const chartConfig = {
+      views: { label: "Views", color: "hsl(var(--primary))" },
+      likes: { label: "Likes", color: "hsl(var(--accent))" },
+      comments: { label: "Comments", color: "hsl(var(--secondary))" },
+  } satisfies ChartConfig
+
   const formatNumber = (num: number) => {
     if (num >= 1_000_000) return `${(num / 1_000_000).toFixed(1)}M`;
     if (num >= 1_000) return `${(num / 1_000).toFixed(1)}K`;
@@ -83,9 +100,34 @@ export default function DashboardPage() {
         </Card>
       </div>
 
-       <Card>
+       <div className="grid gap-4 md:grid-cols-2 lg:grid-cols-7">
+        <Card className="lg:col-span-4">
+          <CardHeader>
+            <CardTitle className="font-headline">Campaign Performance</CardTitle>
+            <CardDescription>A look at the engagement for your recent campaigns.</CardDescription>
+          </CardHeader>
+          <CardContent className="pl-2">
+              {campaigns.length > 0 ? (
+                <ChartContainer config={chartConfig} className="min-h-[200px] w-full">
+                    <BarChart accessibilityLayer data={chartData}>
+                        <CartesianGrid vertical={false} />
+                        <XAxis dataKey="name" tickLine={false} tickMargin={10} axisLine={false} />
+                        <YAxis tickFormatter={(value) => formatNumber(Number(value))} />
+                        <ChartTooltip content={<ChartTooltipContent />} />
+                        <Bar dataKey="views" fill="var(--color-views)" radius={4} />
+                    </BarChart>
+                </ChartContainer>
+              ) : (
+                <div className="flex h-[250px] items-center justify-center text-center">
+                    <p className="text-sm text-muted-foreground">No campaign data to display yet.</p>
+                </div>
+              )}
+          </CardContent>
+        </Card>
+        <Card className="lg:col-span-3">
           <CardHeader>
             <CardTitle className="font-headline">Recent Activity</CardTitle>
+            <CardDescription>What's new in your campaigns.</CardDescription>
           </CardHeader>
           <CardContent>
             {campaigns.length > 0 ? (
@@ -101,6 +143,7 @@ export default function DashboardPage() {
             )}
           </CardContent>
         </Card>
+       </div>
     </div>
   );
 }
