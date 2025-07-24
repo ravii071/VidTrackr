@@ -4,6 +4,7 @@ import type { ReactNode } from 'react';
 import React, { createContext, useContext, useEffect, useReducer } from 'react';
 import type { Campaign, Influencer } from './types';
 import { initialData } from './data';
+import { useAuth } from './auth';
 
 type State = {
   campaigns: Campaign[];
@@ -78,27 +79,38 @@ const appReducer = (state: State, action: Action): State => {
   }
 };
 
-const LOCAL_STORAGE_KEY = 'vidtrackr_lite_data';
+const getLocalStorageKey = (userId: string) => `vidtrackr_lite_data_${userId}`;
 
 export const AppProvider = ({ children }: { children: ReactNode }) => {
+  const { user } = useAuth();
   const [state, dispatch] = useReducer(appReducer, { campaigns: [] });
+  const [isLoaded, setIsLoaded] = React.useState(false);
 
   useEffect(() => {
+    if (!user) return;
+    
+    const LOCAL_STORAGE_KEY = getLocalStorageKey(user.uid);
+
     try {
       const storedState = localStorage.getItem(LOCAL_STORAGE_KEY);
       if (storedState) {
         dispatch({ type: 'SET_STATE', payload: JSON.parse(storedState) });
       } else {
-        // Load initial mock data if nothing is in local storage
+        // Load initial mock data if nothing is in local storage for this user
         dispatch({ type: 'SET_STATE', payload: { campaigns: initialData } });
       }
     } catch (error) {
       console.error('Failed to load state from localStorage', error);
       dispatch({ type: 'SET_STATE', payload: { campaigns: initialData } });
+    } finally {
+        setIsLoaded(true);
     }
-  }, []);
+  }, [user]);
 
   useEffect(() => {
+    if (!user || !isLoaded) return;
+    
+    const LOCAL_STORAGE_KEY = getLocalStorageKey(user.uid);
     try {
         if(state.campaigns.length > 0) {
             localStorage.setItem(LOCAL_STORAGE_KEY, JSON.stringify(state));
@@ -106,8 +118,12 @@ export const AppProvider = ({ children }: { children: ReactNode }) => {
     } catch (error) {
       console.error('Failed to save state to localStorage', error);
     }
-  }, [state]);
+  }, [state, user, isLoaded]);
 
+  if (!isLoaded) {
+      return null;
+  }
+  
   return (
     <AppStateContext.Provider value={state}>
       <AppDispatchContext.Provider value={dispatch}>{children}</AppDispatchContext.Provider>

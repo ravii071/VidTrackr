@@ -142,10 +142,10 @@ function MainAppLayout({ children }: { children: React.ReactNode }) {
 
 export default function AppLayout({ children }: { children: React.ReactNode }) {
     return (
-        <AppProvider>
-          <AuthProvider>
-            <MainAppLayout>{children}</MainAppLayout>
-          </AuthProvider>
-        </AppProvider>
+        <AuthProvider>
+            <AppProvider>
+                <MainAppLayout>{children}</MainAppLayout>
+            </AppProvider>
+        </AuthProvider>
     )
 }
